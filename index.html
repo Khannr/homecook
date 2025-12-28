@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#F5F0EB">
+    <link rel="manifest" href="manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <title>Homecook</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --bg-primary: #F5F0EB;
+            --bg-card: #FFFFFF;
+            --text-primary: #2D2A26;
+            --text-secondary: #6B6560;
+            --accent: #D97742;
+            --accent-light: #F4E6DC;
+            --accent-dark: #B85C2C;
+            --success: #5D9E6B;
+            --border: #E5DED6;
+            --shadow: 0 2px 12px rgba(0,0,0,0.08);
+            --radius: 16px;
+            --radius-sm: 10px;
+        }
+
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-primary);
+            padding: 16px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-main {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: var(--accent-light);
+        }
+
+        .icon-btn svg {
+            width: 20px;
+            height: 20px;
+            stroke: var(--text-primary);
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .icon-btn.active svg {
+            fill: var(--accent);
+            stroke: var(--accent);
+        }
+
+        /* Search */
+        .search-container {
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 16px 14px 46px;
+            font-size: 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--bg-card);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-light);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            stroke: var(--text-secondary);
+            fill: none;
+            stroke-width: 2;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            padding: 0 20px 16px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .nav-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav-tab {
+            padding: 10px 18px;
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-tab.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        .nav-tab:not(.active):hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 0 20px 100px;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        /* Recipe Grid */
+        .recipe-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .recipe-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .recipe-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+        }
+
+        .recipe-image {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            background: var(--accent-light);
+        }
+
+        .recipe-info {
+            padding: 12px;
+        }
+
+        .recipe-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .recipe-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .recipe-meta span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .recipe-meta svg {
+            width: 14px;
+            height: 14px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .recipe-source {
+            font-size: 12px;
+            color: var(--accent);
+            margin-top: 6px;
+        }
+
+        /* Recipe Detail View */
+        .recipe-detail {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg-primary);
+            z-index: 200;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .recipe-detail.show {
+            display: block;
+        }
+
+        .detail-header {
+            position: sticky;
+            top: 0;
+            background: var(--bg-primary);
+            padding: 16px 20px;
+            padding-top: calc(16px + env(safe-area-inset-top));
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: none;
+            border: none;
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--accent);
+            cursor: pointer;
+        }
+
+        .back-btn svg {
+            width: 20px;
+            height: 20px;
+            stroke: var(--accent);
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .detail-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .detail-hero {
+            position: relative;
+        }
+
+        .detail-image {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+        }
+
+        .detail-content {
+            padding: 20px;
+            padding-bottom: 120px;
+        }
+
+        .detail-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .detail-source {
+            font-size: 14px;
+            color: var(--accent);
+            margin-bottom: 16px;
+        }
+
+        .detail-source a {
+            color: inherit;
+            text-decoration: underline;
+        }
+
+        .detail-meta {
+            display: flex;
+            gap: 20px;
+            padding: 16px;
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            margin-bottom: 24px;
+        }
+
+        .meta-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .meta-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .meta-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        /* Controls */
+        .controls-section {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 24px;
+        }
+
+        .control-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .control-row:last-child {
+            border-bottom: none;
+        }
+
+        .control-label {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .control-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .stepper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .stepper-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: var(--bg-primary);
+            font-size: 20px;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .stepper-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .stepper-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .stepper-value {
+            font-size: 16px;
+            font-weight: 600;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .unit-toggle {
+            display: flex;
+            background: var(--bg-primary);
+            border-radius: 8px;
+            padding: 4px;
+        }
+
+        .unit-btn {
+            padding: 8px 14px;
+            border: none;
+            background: none;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .unit-btn.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* TTS Button */
+        .tts-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: var(--accent-light);
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--accent-dark);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tts-btn:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .tts-btn.playing {
+            background: var(--accent);
+            color: white;
+        }
+
+        .tts-btn svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
+        /* Ingredients */
+        .section-header {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        .ingredients-list {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 4px 0;
+            margin-bottom: 24px;
+        }
+
+        .ingredient-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .ingredient-item:last-child {
+            border-bottom: none;
+        }
+
+        .ingredient-checkbox {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ingredient-checkbox.checked {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .ingredient-checkbox.checked::after {
+            content: '';
+            width: 8px;
+            height: 5px;
+            border-left: 2px solid white;
+            border-bottom: 2px solid white;
+            transform: rotate(-45deg);
+            margin-bottom: 2px;
+        }
+
+        .ingredient-text {
+            font-size: 15px;
+            line-height: 1.5;
+            color: var(--text-primary);
+        }
+
+        .ingredient-text.checked {
+            text-decoration: line-through;
+            color: var(--text-secondary);
+        }
+
+        .ingredient-amount {
+            font-weight: 600;
+        }
+
+        /* Instructions */
+        .instructions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .instruction-item {
+            display: flex;
+            gap: 16px;
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 16px;
+        }
+
+        .instruction-item.current {
+            border: 2px solid var(--accent);
+        }
+
+        .instruction-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--accent-light);
+            color: var(--accent);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .instruction-item.current .instruction-number {
+            background: var(--accent);
+            color: white;
+        }
+
+        .instruction-text {
+            font-size: 15px;
+            line-height: 1.6;
+            color: var(--text-primary);
+        }
+
+        /* Floating TTS Control */
+        .tts-floating {
+            display: none;
+            position: fixed;
+            bottom: 30px;
+            left: 20px;
+            right: 20px;
+            background: var(--text-primary);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+            z-index: 300;
+            padding-bottom: calc(16px + env(safe-area-inset-bottom));
+        }
+
+        .tts-floating.show {
+            display: block;
+        }
+
+        .tts-floating-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .tts-info {
+            color: white;
+        }
+
+        .tts-step {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .tts-text {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .tts-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .tts-control-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255,255,255,0.15);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .tts-control-btn:hover {
+            background: rgba(255,255,255,0.25);
+        }
+
+        .tts-control-btn.primary {
+            background: var(--accent);
+        }
+
+        .tts-control-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            stroke: var(--border);
+            fill: none;
+            stroke-width: 1.5;
+            margin-bottom: 16px;
+        }
+
+        .empty-state p {
+            font-size: 15px;
+        }
+
+        /* Favorites View */
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        /* Loading state */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Bottom safe area spacer */
+        .bottom-spacer {
+            height: env(safe-area-inset-bottom);
+        }
+    </style>
+</head>
+<body>
+    <!-- Main View -->
+    <div class="view active" id="mainView">
+        <header class="header">
+            <div class="header-main">
+                <div class="logo">Home<span>cook</span></div>
+                <div class="header-actions">
+                    <button class="icon-btn" id="favoritesBtn" title="Favorites">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="search-container">
+                <svg class="search-icon" viewBox="0 0 24 24">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.35-4.35"></path>
+                </svg>
+                <input type="text" class="search-input" id="searchInput" placeholder="Search recipes...">
+            </div>
+        </header>
+
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-category="all">All</button>
+            <button class="nav-tab" data-category="quick">Quick & Easy</button>
+            <button class="nav-tab" data-category="dinner">Dinner</button>
+            <button class="nav-tab" data-category="healthy">Healthy</button>
+            <button class="nav-tab" data-category="dessert">Dessert</button>
+        </nav>
+
+        <main class="main-content">
+            <div id="browseView" class="view active">
+                <h2 class="section-title">Popular Recipes</h2>
+                <div class="recipe-grid" id="recipeGrid"></div>
+            </div>
+
+            <div id="favoritesView" class="view">
+                <h2 class="section-title">Your Favorites</h2>
+                <div class="recipe-grid" id="favoritesGrid"></div>
+                <div class="empty-state" id="favoritesEmpty" style="display: none;">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                    <p>No favorites yet.<br>Tap the heart on a recipe to save it!</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Recipe Detail View -->
+    <div class="recipe-detail" id="recipeDetail">
+        <header class="detail-header">
+            <button class="back-btn" id="backBtn">
+                <svg viewBox="0 0 24 24">
+                    <path d="m15 18-6-6 6-6"></path>
+                </svg>
+                Back
+            </button>
+            <div class="detail-actions">
+                <button class="icon-btn" id="detailFavoriteBtn" title="Save">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <div class="detail-hero">
+            <img class="detail-image" id="detailImage" src="" alt="">
+        </div>
+
+        <div class="detail-content">
+            <h1 class="detail-title" id="detailTitle"></h1>
+            <p class="detail-source" id="detailSource"></p>
+
+            <div class="detail-meta">
+                <div class="meta-item">
+                    <div class="meta-value" id="detailPrepTime">--</div>
+                    <div class="meta-label">Prep</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-value" id="detailCookTime">--</div>
+                    <div class="meta-label">Cook</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-value" id="detailServings">--</div>
+                    <div class="meta-label">Servings</div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="controls-section">
+                <div class="control-row">
+                    <span class="control-label">Servings</span>
+                    <div class="stepper">
+                        <button class="stepper-btn" id="servingsDown">−</button>
+                        <span class="stepper-value" id="servingsValue">4</span>
+                        <button class="stepper-btn" id="servingsUp">+</button>
+                    </div>
+                </div>
+                <div class="control-row">
+                    <span class="control-label">Units</span>
+                    <div class="unit-toggle">
+                        <button class="unit-btn active" data-unit="imperial">Imperial</button>
+                        <button class="unit-btn" data-unit="metric">Metric</button>
+                    </div>
+                </div>
+                <div class="control-row">
+                    <span class="control-label">Read Aloud</span>
+                    <button class="tts-btn" id="ttsBtn">
+                        <svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                        Start
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ingredients -->
+            <h2 class="section-header">Ingredients</h2>
+            <div class="ingredients-list" id="ingredientsList"></div>
+
+            <!-- Instructions -->
+            <h2 class="section-header">Instructions</h2>
+            <div class="instructions-list" id="instructionsList"></div>
+        </div>
+    </div>
+
+    <!-- TTS Floating Control -->
+    <div class="tts-floating" id="ttsFloating">
+        <div class="tts-floating-content">
+            <div class="tts-info">
+                <div class="tts-step" id="ttsStepLabel">Step 1 of 5</div>
+                <div class="tts-text" id="ttsCurrentText">Reading instructions...</div>
+            </div>
+            <div class="tts-controls">
+                <button class="tts-control-btn" id="ttsPrevBtn">
+                    <svg viewBox="0 0 24 24"><path d="M19 20L9 12l10-8v16zM5 19V5"/></svg>
+                </button>
+                <button class="tts-control-btn primary" id="ttsPlayPauseBtn">
+                    <svg viewBox="0 0 24 24" id="ttsPauseIcon"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+                    <svg viewBox="0 0 24 24" id="ttsPlayIcon" style="display:none"><path d="M5 3l14 9-14 9V3z"/></svg>
+                </button>
+                <button class="tts-control-btn" id="ttsNextBtn">
+                    <svg viewBox="0 0 24 24"><path d="M5 4l10 8-10 8V4zM19 5v14"/></svg>
+                </button>
+                <button class="tts-control-btn" id="ttsStopBtn">
+                    <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============ Demo Recipe Data ============
+        const demoRecipes = [
+            {
+                id: 1,
+                title: "Classic Spaghetti Carbonara",
+                image: "https://images.unsplash.com/photo-1612874742237-6526221588e3?w=400&h=400&fit=crop",
+                source: "AllRecipes",
+                sourceUrl: "https://www.allrecipes.com/recipe/11973/spaghetti-carbonara-ii/",
+                prepTime: "10 min",
+                cookTime: "20 min",
+                servings: 4,
+                category: ["dinner", "quick"],
+                ingredients: [
+                    { amount: 1, unit: "lb", unitMetric: "g", amountMetric: 450, item: "spaghetti" },
+                    { amount: 8, unit: "oz", unitMetric: "g", amountMetric: 225, item: "pancetta or bacon, diced" },
+                    { amount: 4, unit: "", unitMetric: "", amountMetric: 4, item: "large eggs" },
+                    { amount: 1, unit: "cup", unitMetric: "g", amountMetric: 100, item: "Parmesan cheese, grated" },
+                    { amount: 4, unit: "cloves", unitMetric: "cloves", amountMetric: 4, item: "garlic, minced" },
+                    { amount: 0.5, unit: "tsp", unitMetric: "g", amountMetric: 2, item: "black pepper" },
+                    { amount: 2, unit: "tbsp", unitMetric: "ml", amountMetric: 30, item: "olive oil" },
+                    { amount: 0.5, unit: "tsp", unitMetric: "g", amountMetric: 3, item: "salt" }
+                ],
+                instructions: [
+                    "Bring a large pot of salted water to boil. Cook spaghetti according to package directions until al dente. Reserve 1 cup pasta water before draining.",
+                    "While pasta cooks, heat olive oil in a large skillet over medium heat. Add pancetta and cook until crispy, about 5-7 minutes. Add garlic and cook 1 minute more.",
+                    "In a bowl, whisk together eggs, Parmesan cheese, and black pepper until smooth.",
+                    "When pasta is done, drain and add to the skillet with pancetta. Remove from heat immediately.",
+                    "Quickly pour egg mixture over hot pasta, tossing constantly. The residual heat will cook the eggs into a creamy sauce. Add pasta water a little at a time if needed.",
+                    "Season with salt and additional pepper to taste. Serve immediately with extra Parmesan on top."
+                ]
+            },
+            {
+                id: 2,
+                title: "Honey Garlic Salmon",
+                image: "https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=400&h=400&fit=crop",
+                source: "Delish",
+                sourceUrl: "https://www.delish.com/cooking/recipe-ideas/recipes/a55629/best-honey-garlic-salmon-recipe/",
+                prepTime: "5 min",
+                cookTime: "15 min",
+                servings: 4,
+                category: ["dinner", "quick", "healthy"],
+                ingredients: [
+                    { amount: 4, unit: "", unitMetric: "", amountMetric: 4, item: "salmon fillets (6 oz each)" },
+                    { amount: 0.25, unit: "cup", unitMetric: "ml", amountMetric: 60, item: "honey" },
+                    { amount: 3, unit: "tbsp", unitMetric: "ml", amountMetric: 45, item: "soy sauce" },
+                    { amount: 2, unit: "tbsp", unitMetric: "ml", amountMetric: 30, item: "lemon juice" },
+                    { amount: 4, unit: "cloves", unitMetric: "cloves", amountMetric: 4, item: "garlic, minced" },
+                    { amount: 2, unit: "tbsp", unitMetric: "ml", amountMetric: 30, item: "olive oil" },
+                    { amount: 1, unit: "tsp", unitMetric: "g", amountMetric: 5, item: "red pepper flakes (optional)" }
+                ],
+                instructions: [
+                    "In a small bowl, whisk together honey, soy sauce, lemon juice, and minced garlic to make the glaze.",
+                    "Pat salmon fillets dry with paper towels and season with salt and pepper.",
+                    "Heat olive oil in a large oven-safe skillet over medium-high heat.",
+                    "Place salmon skin-side up and sear for 3 minutes until golden brown.",
+                    "Flip salmon, pour glaze over the top, and transfer to oven. Bake at 400°F (200°C) for 8-10 minutes.",
+                    "Spoon extra glaze from pan over salmon before serving. Garnish with sesame seeds if desired."
+                ]
+            },
+            {
+                id: 3,
+                title: "Chocolate Chip Cookies",
+                image: "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=400&h=400&fit=crop",
+                source: "Sally's Baking Addiction",
+                sourceUrl: "https://sallysbakingaddiction.com/chocolate-chip-cookies/",
+                prepTime: "15 min",
+                cookTime: "12 min",
+                servings: 24,
+                category: ["dessert"],
+                ingredients: [
+                    { amount: 2.25, unit: "cups", unitMetric: "g", amountMetric: 280, item: "all-purpose flour" },
+                    { amount: 1, unit: "tsp", unitMetric: "g", amountMetric: 5, item: "baking soda" },
+                    { amount: 1, unit: "tsp", unitMetric: "g", amountMetric: 6, item: "salt" },
+                    { amount: 1, unit: "cup", unitMetric: "g", amountMetric: 225, item: "butter, softened" },
+                    { amount: 0.75, unit: "cup", unitMetric: "g", amountMetric: 150, item: "granulated sugar" },
+                    { amount: 0.75, unit: "cup", unitMetric: "g", amountMetric: 165, item: "brown sugar, packed" },
+                    { amount: 2, unit: "", unitMetric: "", amountMetric: 2, item: "large eggs" },
+                    { amount: 2, unit: "tsp", unitMetric: "ml", amountMetric: 10, item: "vanilla extract" },
+                    { amount: 2, unit: "cups", unitMetric: "g", amountMetric: 340, item: "chocolate chips" }
+                ],
+                instructions: [
+                    "Preheat oven to 375°F (190°C). Line baking sheets with parchment paper.",
+                    "Whisk flour, baking soda, and salt together in a bowl. Set aside.",
+                    "Beat softened butter with both sugars until creamy, about 2 minutes.",
+                    "Add eggs one at a time, then vanilla, beating until combined.",
+                    "Gradually mix in flour mixture on low speed until just combined. Fold in chocolate chips.",
+                    "Scoop rounded tablespoons of dough onto prepared baking sheets, spacing 2 inches apart.",
+                    "Bake for 10-12 minutes until edges are golden but centers look slightly underdone.",
+                    "Cool on baking sheet for 5 minutes before transferring to wire rack."
+                ]
+            },
+            {
+                id: 4,
+                title: "Greek Salad",
+                image: "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=400&h=400&fit=crop",
+                source: "Cookie and Kate",
+                sourceUrl: "https://cookieandkate.com/best-greek-salad-recipe/",
+                prepTime: "15 min",
+                cookTime: "0 min",
+                servings: 4,
+                category: ["healthy", "quick"],
+                ingredients: [
+                    { amount: 1, unit: "large", unitMetric: "large", amountMetric: 1, item: "English cucumber, chopped" },
+                    { amount: 2, unit: "cups", unitMetric: "g", amountMetric: 300, item: "cherry tomatoes, halved" },
+                    { amount: 1, unit: "", unitMetric: "", amountMetric: 1, item: "red onion, thinly sliced" },
+                    { amount: 1, unit: "cup", unitMetric: "g", amountMetric: 150, item: "Kalamata olives" },
+                    { amount: 8, unit: "oz", unitMetric: "g", amountMetric: 225, item: "feta cheese, cubed" },
+                    { amount: 0.25, unit: "cup", unitMetric: "ml", amountMetric: 60, item: "extra virgin olive oil" },
+                    { amount: 2, unit: "tbsp", unitMetric: "ml", amountMetric: 30, item: "red wine vinegar" },
+                    { amount: 1, unit: "tsp", unitMetric: "g", amountMetric: 3, item: "dried oregano" },
+                    { amount: 0.5, unit: "tsp", unitMetric: "g", amountMetric: 3, item: "salt" }
+                ],
+                instructions: [
+                    "Chop cucumber into half-moons or chunks. Halve the cherry tomatoes. Thinly slice the red onion.",
+                    "Combine cucumber, tomatoes, onion, and olives in a large bowl.",
+                    "In a small bowl, whisk together olive oil, red wine vinegar, oregano, and salt.",
+                    "Pour dressing over vegetables and toss gently to combine.",
+                    "Top with cubed feta cheese. Serve immediately or refrigerate for up to 2 hours."
+                ]
+            },
+            {
+                id: 5,
+                title: "Chicken Stir Fry",
+                image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=400&h=400&fit=crop",
+                source: "RecipeTin Eats",
+                sourceUrl: "https://www.recipetineats.com/chicken-stir-fry/",
+                prepTime: "15 min",
+                cookTime: "10 min",
+                servings: 4,
+                category: ["dinner", "quick", "healthy"],
+                ingredients: [
+                    { amount: 1.5, unit: "lbs", unitMetric: "g", amountMetric: 680, item: "chicken breast, sliced thin" },
+                    { amount: 2, unit: "cups", unitMetric: "g", amountMetric: 200, item: "broccoli florets" },
+                    { amount: 1, unit: "", unitMetric: "", amountMetric: 1, item: "red bell pepper, sliced" },
+                    { amount: 2, unit: "", unitMetric: "", amountMetric: 2, item: "carrots, sliced thin" },
+                    { amount: 3, unit: "tbsp", unitMetric: "ml", amountMetric: 45, item: "soy sauce" },
+                    { amount: 2, unit: "tbsp", unitMetric: "ml", amountMetric: 30, item: "oyster sauce" },
+                    { amount: 1, unit: "tbsp", unitMetric: "ml", amountMetric: 15, item: "sesame oil" },
+                    { amount: 3, unit: "cloves", unitMetric: "cloves", amountMetric: 3, item: "garlic, minced" },
+                    { amount: 1, unit: "tbsp", unitMetric: "g", amountMetric: 15, item: "fresh ginger, minced" },
+                    { amount: 2, unit: "tbsp", unitMetric: "ml", amountMetric: 30, item: "vegetable oil" }
+                ],
+                instructions: [
+                    "Mix soy sauce, oyster sauce, and sesame oil in a small bowl. Set aside.",
+                    "Heat 1 tablespoon vegetable oil in a wok or large skillet over high heat.",
+                    "Add chicken in a single layer. Cook without stirring for 1 minute, then stir-fry until cooked through. Remove and set aside.",
+                    "Add remaining oil. Stir-fry broccoli, bell pepper, and carrots for 2-3 minutes until crisp-tender.",
+                    "Add garlic and ginger, cook 30 seconds until fragrant.",
+                    "Return chicken to wok. Pour sauce over everything and toss to coat.",
+                    "Serve immediately over steamed rice."
+                ]
+            },
+            {
+                id: 6,
+                title: "Banana Bread",
+                image: "https://images.unsplash.com/photo-1605286978633-2dec93ff88a2?w=400&h=400&fit=crop",
+                source: "Once Upon a Chef",
+                sourceUrl: "https://www.onceuponachef.com/recipes/banana-bread.html",
+                prepTime: "15 min",
+                cookTime: "60 min",
+                servings: 10,
+                category: ["dessert"],
+                ingredients: [
+                    { amount: 4, unit: "", unitMetric: "", amountMetric: 4, item: "ripe bananas, mashed" },
+                    { amount: 2, unit: "cups", unitMetric: "g", amountMetric: 250, item: "all-purpose flour" },
+                    { amount: 0.75, unit: "cup", unitMetric: "g", amountMetric: 150, item: "sugar" },
+                    { amount: 0.5, unit: "cup", unitMetric: "g", amountMetric: 115, item: "butter, melted" },
+                    { amount: 1, unit: "", unitMetric: "", amountMetric: 1, item: "large egg" },
+                    { amount: 1, unit: "tsp", unitMetric: "g", amountMetric: 5, item: "baking soda" },
+                    { amount: 0.5, unit: "tsp", unitMetric: "g", amountMetric: 3, item: "salt" },
+                    { amount: 1, unit: "tsp", unitMetric: "ml", amountMetric: 5, item: "vanilla extract" },
+                    { amount: 0.5, unit: "cup", unitMetric: "g", amountMetric: 60, item: "walnuts, chopped (optional)" }
+                ],
+                instructions: [
+                    "Preheat oven to 350°F (175°C). Grease a 9x5 inch loaf pan.",
+                    "In a large bowl, mash the bananas with a fork until smooth.",
+                    "Stir melted butter into the mashed bananas. Mix in sugar, beaten egg, and vanilla.",
+                    "Add baking soda and salt, stir to combine. Gently fold in flour until just combined. Add walnuts if using.",
+                    "Pour batter into prepared loaf pan.",
+                    "Bake for 55-65 minutes, until a toothpick inserted in the center comes out clean.",
+                    "Cool in pan for 10 minutes, then turn out onto a wire rack to cool completely."
+                ]
+            }
+        ];
+
+        // ============ State ============
+        let currentRecipe = null;
+        let currentServings = 4;
+        let baseServings = 4;
+        let currentUnit = 'imperial';
+        let favorites = JSON.parse(localStorage.getItem('homecook_favorites')) || [];
+        let currentCategory = 'all';
+        let searchQuery = '';
+
+        // TTS State
+        let ttsActive = false;
+        let ttsCurrentStep = 0;
+        let ttsPaused = false;
+        let speechUtterance = null;
+
+        // ============ DOM Elements ============
+        const mainView = document.getElementById('mainView');
+        const recipeDetail = document.getElementById('recipeDetail');
+        const recipeGrid = document.getElementById('recipeGrid');
+        const favoritesGrid = document.getElementById('favoritesGrid');
+        const favoritesEmpty = document.getElementById('favoritesEmpty');
+        const browseView = document.getElementById('browseView');
+        const favoritesView = document.getElementById('favoritesView');
+        const searchInput = document.getElementById('searchInput');
+        const navTabs = document.querySelectorAll('.nav-tab');
+        const favoritesBtn = document.getElementById('favoritesBtn');
+
+        // Detail elements
+        const backBtn = document.getElementById('backBtn');
+        const detailFavoriteBtn = document.getElementById('detailFavoriteBtn');
+        const detailImage = document.getElementById('detailImage');
+        const detailTitle = document.getElementById('detailTitle');
+        const detailSource = document.getElementById('detailSource');
+        const detailPrepTime = document.getElementById('detailPrepTime');
+        const detailCookTime = document.getElementById('detailCookTime');
+        const detailServings = document.getElementById('detailServings');
+        const ingredientsList = document.getElementById('ingredientsList');
+        const instructionsList = document.getElementById('instructionsList');
+        const servingsValue = document.getElementById('servingsValue');
+        const servingsUp = document.getElementById('servingsUp');
+        const servingsDown = document.getElementById('servingsDown');
+        const unitBtns = document.querySelectorAll('.unit-btn');
+        const ttsBtn = document.getElementById('ttsBtn');
+
+        // TTS Floating elements
+        const ttsFloating = document.getElementById('ttsFloating');
+        const ttsStepLabel = document.getElementById('ttsStepLabel');
+        const ttsCurrentText = document.getElementById('ttsCurrentText');
+        const ttsPlayPauseBtn = document.getElementById('ttsPlayPauseBtn');
+        const ttsPrevBtn = document.getElementById('ttsPrevBtn');
+        const ttsNextBtn = document.getElementById('ttsNextBtn');
+        const ttsStopBtn = document.getElementById('ttsStopBtn');
+        const ttsPauseIcon = document.getElementById('ttsPauseIcon');
+        const ttsPlayIcon = document.getElementById('ttsPlayIcon');
+
+        // ============ Render Functions ============
+        function renderRecipeCard(recipe) {
+            const isFav = favorites.includes(recipe.id);
+            return `
+                <div class="recipe-card" data-id="${recipe.id}">
+                    <img class="recipe-image" src="${recipe.image}" alt="${recipe.title}" loading="lazy">
+                    <div class="recipe-info">
+                        <h3 class="recipe-title">${recipe.title}</h3>
+                        <div class="recipe-meta">
+                            <span>
+                                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                                ${recipe.prepTime}
+                            </span>
+                        </div>
+                        <div class="recipe-source">${recipe.source}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderRecipes() {
+            let filtered = demoRecipes;
+
+            // Filter by category
+            if (currentCategory !== 'all') {
+                filtered = filtered.filter(r => r.category.includes(currentCategory));
+            }
+
+            // Filter by search
+            if (searchQuery) {
+                const query = searchQuery.toLowerCase();
+                filtered = filtered.filter(r =>
+                    r.title.toLowerCase().includes(query) ||
+                    r.ingredients.some(i => i.item.toLowerCase().includes(query))
+                );
+            }
+
+            recipeGrid.innerHTML = filtered.map(renderRecipeCard).join('');
+
+            // Add click handlers
+            recipeGrid.querySelectorAll('.recipe-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const id = parseInt(card.dataset.id);
+                    openRecipe(id);
+                });
+            });
+        }
+
+        function renderFavorites() {
+            const favRecipes = demoRecipes.filter(r => favorites.includes(r.id));
+
+            if (favRecipes.length === 0) {
+                favoritesGrid.innerHTML = '';
+                favoritesEmpty.style.display = 'block';
+            } else {
+                favoritesEmpty.style.display = 'none';
+                favoritesGrid.innerHTML = favRecipes.map(renderRecipeCard).join('');
+
+                favoritesGrid.querySelectorAll('.recipe-card').forEach(card => {
+                    card.addEventListener('click', () => {
+                        const id = parseInt(card.dataset.id);
+                        openRecipe(id);
+                    });
+                });
+            }
+        }
+
+        function formatAmount(amount) {
+            if (amount === Math.floor(amount)) return amount.toString();
+
+            // Handle common fractions
+            const fractions = {
+                0.25: '¼', 0.5: '½', 0.75: '¾',
+                0.33: '⅓', 0.67: '⅔',
+                0.125: '⅛', 0.375: '⅜', 0.625: '⅝', 0.875: '⅞'
+            };
+
+            const whole = Math.floor(amount);
+            const frac = amount - whole;
+
+            for (let [val, sym] of Object.entries(fractions)) {
+                if (Math.abs(frac - parseFloat(val)) < 0.05) {
+                    return whole > 0 ? `${whole} ${sym}` : sym;
+                }
+            }
+
+            return amount.toFixed(2).replace(/\.?0+$/, '');
+        }
+
+        function renderIngredients() {
+            const scale = currentServings / baseServings;
+
+            ingredientsList.innerHTML = currentRecipe.ingredients.map((ing, i) => {
+                const amount = currentUnit === 'imperial' ? ing.amount * scale : ing.amountMetric * scale;
+                const unit = currentUnit === 'imperial' ? ing.unit : ing.unitMetric;
+                const formattedAmount = formatAmount(amount);
+
+                return `
+                    <div class="ingredient-item" data-index="${i}">
+                        <div class="ingredient-checkbox"></div>
+                        <span class="ingredient-text">
+                            <span class="ingredient-amount">${formattedAmount} ${unit}</span> ${ing.item}
+                        </span>
+                    </div>
+                `;
+            }).join('');
+
+            // Add checkbox handlers
+            ingredientsList.querySelectorAll('.ingredient-item').forEach(item => {
+                const checkbox = item.querySelector('.ingredient-checkbox');
+                const text = item.querySelector('.ingredient-text');
+
+                checkbox.addEventListener('click', () => {
+                    checkbox.classList.toggle('checked');
+                    text.classList.toggle('checked');
+                });
+            });
+        }
+
+        function renderInstructions() {
+            instructionsList.innerHTML = currentRecipe.instructions.map((step, i) => `
+                <div class="instruction-item ${ttsActive && ttsCurrentStep === i ? 'current' : ''}" data-step="${i}">
+                    <div class="instruction-number">${i + 1}</div>
+                    <div class="instruction-text">${step}</div>
+                </div>
+            `).join('');
+        }
+
+        function openRecipe(id) {
+            currentRecipe = demoRecipes.find(r => r.id === id);
+            if (!currentRecipe) return;
+
+            baseServings = currentRecipe.servings;
+            currentServings = currentRecipe.servings;
+
+            detailImage.src = currentRecipe.image;
+            detailTitle.textContent = currentRecipe.title;
+            detailSource.innerHTML = `From <a href="${currentRecipe.sourceUrl}" target="_blank">${currentRecipe.source}</a>`;
+            detailPrepTime.textContent = currentRecipe.prepTime;
+            detailCookTime.textContent = currentRecipe.cookTime;
+            detailServings.textContent = currentRecipe.servings;
+            servingsValue.textContent = currentServings;
+
+            updateFavoriteButton();
+            renderIngredients();
+            renderInstructions();
+
+            recipeDetail.classList.add('show');
+            recipeDetail.scrollTop = 0;
+        }
+
+        function closeRecipe() {
+            stopTTS();
+            recipeDetail.classList.remove('show');
+            currentRecipe = null;
+        }
+
+        function updateFavoriteButton() {
+            const isFav = favorites.includes(currentRecipe.id);
+            detailFavoriteBtn.classList.toggle('active', isFav);
+        }
+
+        function toggleFavorite() {
+            const id = currentRecipe.id;
+            if (favorites.includes(id)) {
+                favorites = favorites.filter(f => f !== id);
+            } else {
+                favorites.push(id);
+            }
+            localStorage.setItem('homecook_favorites', JSON.stringify(favorites));
+            updateFavoriteButton();
+            renderFavorites();
+        }
+
+        // ============ TTS Functions ============
+        function startTTS() {
+            if (!('speechSynthesis' in window)) {
+                alert('Text-to-speech is not supported in your browser.');
+                return;
+            }
+
+            ttsActive = true;
+            ttsCurrentStep = 0;
+            ttsPaused = false;
+
+            ttsFloating.classList.add('show');
+            ttsBtn.classList.add('playing');
+            ttsBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg> Playing';
+
+            speakStep(ttsCurrentStep);
+        }
+
+        function speakStep(stepIndex) {
+            if (!ttsActive || stepIndex >= currentRecipe.instructions.length) {
+                stopTTS();
+                return;
+            }
+
+            ttsCurrentStep = stepIndex;
+            const text = currentRecipe.instructions[stepIndex];
+
+            ttsStepLabel.textContent = `Step ${stepIndex + 1} of ${currentRecipe.instructions.length}`;
+            ttsCurrentText.textContent = text.substring(0, 50) + (text.length > 50 ? '...' : '');
+
+            renderInstructions(); // Update current highlight
+
+            speechUtterance = new SpeechSynthesisUtterance(text);
+            speechUtterance.rate = 0.9;
+            speechUtterance.onend = () => {
+                if (ttsActive && !ttsPaused) {
+                    setTimeout(() => speakStep(stepIndex + 1), 500);
+                }
+            };
+
+            speechSynthesis.speak(speechUtterance);
+            updateTTSPlayPauseButton();
+        }
+
+        function pauseTTS() {
+            if (speechSynthesis.speaking) {
+                speechSynthesis.pause();
+                ttsPaused = true;
+                updateTTSPlayPauseButton();
+            }
+        }
+
+        function resumeTTS() {
+            if (ttsPaused) {
+                speechSynthesis.resume();
+                ttsPaused = false;
+                updateTTSPlayPauseButton();
+            }
+        }
+
+        function stopTTS() {
+            ttsActive = false;
+            ttsPaused = false;
+            speechSynthesis.cancel();
+            ttsFloating.classList.remove('show');
+            ttsBtn.classList.remove('playing');
+            ttsBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg> Start';
+            renderInstructions();
+        }
+
+        function nextStep() {
+            speechSynthesis.cancel();
+            if (ttsCurrentStep < currentRecipe.instructions.length - 1) {
+                speakStep(ttsCurrentStep + 1);
+            }
+        }
+
+        function prevStep() {
+            speechSynthesis.cancel();
+            if (ttsCurrentStep > 0) {
+                speakStep(ttsCurrentStep - 1);
+            }
+        }
+
+        function updateTTSPlayPauseButton() {
+            if (ttsPaused) {
+                ttsPauseIcon.style.display = 'none';
+                ttsPlayIcon.style.display = 'block';
+            } else {
+                ttsPauseIcon.style.display = 'block';
+                ttsPlayIcon.style.display = 'none';
+            }
+        }
+
+        // ============ Event Listeners ============
+        backBtn.addEventListener('click', closeRecipe);
+        detailFavoriteBtn.addEventListener('click', toggleFavorite);
+
+        // Navigation
+        navTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                navTabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                currentCategory = tab.dataset.category;
+                browseView.classList.add('active');
+                favoritesView.classList.remove('active');
+                favoritesBtn.classList.remove('active');
+                renderRecipes();
+            });
+        });
+
+        favoritesBtn.addEventListener('click', () => {
+            navTabs.forEach(t => t.classList.remove('active'));
+            favoritesBtn.classList.toggle('active');
+
+            if (favoritesBtn.classList.contains('active')) {
+                browseView.classList.remove('active');
+                favoritesView.classList.add('active');
+                renderFavorites();
+            } else {
+                browseView.classList.add('active');
+                favoritesView.classList.remove('active');
+                navTabs[0].classList.add('active');
+                currentCategory = 'all';
+                renderRecipes();
+            }
+        });
+
+        // Search
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderRecipes();
+        });
+
+        // Servings
+        servingsUp.addEventListener('click', () => {
+            currentServings++;
+            servingsValue.textContent = currentServings;
+            renderIngredients();
+        });
+
+        servingsDown.addEventListener('click', () => {
+            if (currentServings > 1) {
+                currentServings--;
+                servingsValue.textContent = currentServings;
+                renderIngredients();
+            }
+        });
+
+        // Unit toggle
+        unitBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                unitBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentUnit = btn.dataset.unit;
+                renderIngredients();
+            });
+        });
+
+        // TTS
+        ttsBtn.addEventListener('click', () => {
+            if (ttsActive) {
+                stopTTS();
+            } else {
+                startTTS();
+            }
+        });
+
+        ttsPlayPauseBtn.addEventListener('click', () => {
+            if (ttsPaused) {
+                resumeTTS();
+            } else {
+                pauseTTS();
+            }
+        });
+
+        ttsNextBtn.addEventListener('click', nextStep);
+        ttsPrevBtn.addEventListener('click', prevStep);
+        ttsStopBtn.addEventListener('click', stopTTS);
+
+        // ============ Initialize ============
+        renderRecipes();
+    </script>
+</body>
+</html>
